@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}500 — SimCheck Prodi{% endblock %}
+{% block content %}
+<div class="card card-narrow error-page">
+  <h1>500 — Kesalahan Server</h1>
+  <p>Terjadi kesalahan internal. Silakan coba beberapa saat lagi.</p>
+  <a class="btn btn-primary" href="{{ url_for('index') }}">Kembali ke Beranda</a>
+</div>
+{% endblock %}

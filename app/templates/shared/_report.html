@@ -1,0 +1,131 @@
+{# Partial laporan similarity. Konteks: submission, report, sources,
+   highlight_html, highlight_error, download_endpoint, download_report_endpoint #}
+
+<div class="card">
+  <h2>Ringkasan Pemeriksaan</h2>
+  <div class="report-grid">
+    <div><span class="label">Nama Mahasiswa</span><strong>{{ submission.user.name }}</strong></div>
+    <div><span class="label">NIM</span><strong>{{ submission.user.nim or "—" }}</strong></div>
+    <div><span class="label">Judul Dokumen</span><strong>{{ submission.title }}</strong></div>
+    <div><span class="label">Nama File</span><strong>{{ submission.original_filename }}</strong></div>
+    <div><span class="label">Tanggal Pemeriksaan</span>
+      <strong>{{ report.created_at.strftime("%d-%m-%Y %H:%M") if report else "—" }}</strong></div>
+    <div><span class="label">Status</span>
+      <span class="status status-{{ submission.status }}">{{ submission.status_label }}</span></div>
+  </div>
+
+  {% if report %}
+  <div class="score-row">
+    <div class="score-main {{ 'sim-high' if report.overall_similarity >= 40 else ('sim-mid' if report.overall_similarity >= 15 else 'sim-low') }}">
+      <span class="score-number">{{ "%.1f"|format(report.overall_similarity) }}%</span>
+      <span class="score-label">Overall Similarity</span>
+    </div>
+    <div class="score-stats">
+      <div><span class="label">Jumlah Kata</span><strong>{{ report.total_words }}</strong></div>
+      <div><span class="label">Kata Cocok</span><strong>{{ report.matched_words }}</strong></div>
+      <div><span class="label">Jumlah Sumber</span><strong>{{ report.source_count }}</strong></div>
+      <div><span class="label">Potongan Match</span><strong>{{ report.match_count }}</strong></div>
+      <div><span class="label">Waktu Proses</span><strong>{{ "%.2f"|format(report.processing_seconds) }} detik</strong></div>
+    </div>
+  </div>
+
+  <div class="disclaimer">
+    Similarity menunjukkan kemiripan teks dan bukan keputusan otomatis mengenai
+    plagiarisme. Hasil harus ditinjau oleh mahasiswa, dosen, atau pengelola
+    program studi.
+  </div>
+
+  {% if submission.admin_note %}
+  <div class="admin-note">
+    <span class="label">Catatan Admin</span>
+    <p>{{ submission.admin_note }}</p>
+  </div>
+  {% endif %}
+
+  <div class="button-row">
+    <a class="btn btn-secondary" href="{{ url_for(download_endpoint, submission_id=submission.id) }}">Unduh Dokumen</a>
+    {% if download_report_endpoint %}
+    <a class="btn btn-secondary" href="{{ url_for(download_report_endpoint, submission_id=submission.id) }}">Unduh Laporan (JSON)</a>
+    {% endif %}
+  </div>
+  {% else %}
+  <p class="muted">Laporan belum tersedia.
+    {% if submission.status == "failed" %}Pemeriksaan gagal: {{ submission.error_message }}{% endif %}
+  </p>
+  {% endif %}
+</div>
+
+{% if report %}
+<div class="card">
+  <h2>Daftar Sumber ({{ sources|length }})</h2>
+  {% if sources %}
+  <div class="table-wrap">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Sumber</th>
+        <th>Jenis</th>
+        <th>Kontribusi</th>
+        <th>Kata Cocok</th>
+        <th>Potongan</th>
+        <th>TF-IDF Cosine</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for src in sources %}
+      <tr>
+        <td>{{ src.match.source_title }}</td>
+        <td>{{ src.match.source_type }}</td>
+        <td><span class="sim-badge {{ 'sim-high' if src.match.source_similarity >= 40 else ('sim-mid' if src.match.source_similarity >= 15 else 'sim-low') }}">{{ "%.1f"|format(src.match.source_similarity) }}%</span></td>
+        <td>{{ src.match.matched_words }}</td>
+        <td>{{ src.match.match_count }}</td>
+        <td>{{ "%.3f"|format(src.tfidf_cosine) if src.tfidf_cosine is not none else "—" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p>Tidak ditemukan kecocokan dengan dokumen repository mana pun.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Teks Dokumen dengan Highlight</h2>
+  {% if highlight_html %}
+    <div class="document-text">{{ highlight_html }}</div>
+  {% else %}
+    <p class="field-error">{{ highlight_error or "Teks tidak tersedia." }}</p>
+  {% endif %}
+</div>
+
+{% if sources %}
+<div class="card">
+  <h2>Detail Potongan yang Cocok</h2>
+  {% for src in sources %}
+  <details class="match-details" {% if loop.first %}open{% endif %}>
+    <summary>{{ src.match.source_title }} — {{ src.match.match_count }} potongan</summary>
+    {% for seg in src.segments %}
+    <div class="match-segment">
+      <div class="match-meta">
+        Potongan {{ loop.index }} · {{ seg.word_count }} kata ·
+        skor verifikasi {{ seg.fuzz_score }} ·
+        posisi kata {{ seg.sub_word_start + 1 }}–{{ seg.sub_word_end + 1 }}
+      </div>
+      <div class="match-pair">
+        <div>
+          <span class="label">Dokumen Anda</span>
+          <blockquote>{{ seg.sub_text }}</blockquote>
+        </div>
+        <div>
+          <span class="label">Sumber</span>
+          <blockquote>{{ seg.src_text }}</blockquote>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </details>
+  {% endfor %}
+</div>
+{% endif %}
+{% endif %}

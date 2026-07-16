@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Hasil Pemeriksaan — SimCheck Prodi{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Hasil Pemeriksaan</h1>
+  <a class="btn btn-secondary" href="{{ url_for('student.dashboard') }}">Kembali ke Riwayat</a>
+</div>
+{% with download_endpoint="student.download", download_report_endpoint="student.download_report" %}
+  {% include "shared/_report.html" %}
+{% endwith %}
+{% endblock %}

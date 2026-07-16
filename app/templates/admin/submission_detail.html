@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Detail Submission — SimCheck Prodi{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Detail Submission</h1>
+  <a class="btn btn-secondary" href="{{ url_for('admin.dashboard') }}">Kembali ke Dashboard</a>
+</div>
+
+<div class="card">
+  <h2>Tindakan Admin</h2>
+  <form method="post" action="{{ url_for('admin.submission_status', submission_id=submission.id) }}">
+    {{ status_form.hidden_tag() }}
+    <div class="form-group">
+      {{ status_form.admin_note.label }}
+      {{ status_form.admin_note(class="input", rows=3) }}
+      {% for err in status_form.admin_note.errors %}<p class="field-error">{{ err }}</p>{% endfor %}
+    </div>
+    <div class="button-row">
+      <button class="btn btn-secondary" type="submit" name="action" value="catatan">Simpan Catatan</button>
+      <button class="btn btn-warning" type="submit" name="action" value="revisi">Revisi</button>
+      <button class="btn btn-success" type="submit" name="action" value="setujui">Disetujui</button>
+    </div>
+  </form>
+
+  {% if already_in_repository %}
+    <p class="muted">Dokumen ini sudah ada di Repository Institusi.</p>
+  {% elif submission.status == "approved" %}
+  <form method="post" action="{{ url_for('admin.add_submission_to_repository', submission_id=submission.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn btn-primary" type="submit">Tambahkan Dokumen Final ke Repository Institusi</button>
+  </form>
+  {% else %}
+    <p class="muted">Tombol "Tambahkan ke Repository" tersedia setelah submission berstatus Disetujui.</p>
+  {% endif %}
+</div>
+
+{% with download_endpoint="admin.submission_download", download_report_endpoint=None %}
+  {% include "shared/_report.html" %}
+{% endwith %}
+{% endblock %}

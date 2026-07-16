@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Dashboard Admin — SimCheck Prodi{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Dashboard Admin</h1>
+</div>
+
+<form method="get" class="filter-bar">
+  <input class="input" type="text" name="q" value="{{ q }}" placeholder="Cari nama atau NIM...">
+  <select class="input" name="status">
+    <option value="">Semua Status</option>
+    {% for s in all_statuses %}
+    <option value="{{ s }}" {% if status == s %}selected{% endif %}>{{ status_labels[s] }}</option>
+    {% endfor %}
+  </select>
+  <select class="input" name="sort">
+    <option value="terbaru" {% if sort == "terbaru" %}selected{% endif %}>Terbaru</option>
+    <option value="similarity_desc" {% if sort == "similarity_desc" %}selected{% endif %}>Similarity Tertinggi</option>
+    <option value="similarity_asc" {% if sort == "similarity_asc" %}selected{% endif %}>Similarity Terendah</option>
+  </select>
+  <button class="btn btn-primary" type="submit">Terapkan</button>
+</form>
+
+{% if rows %}
+<div class="table-wrap">
+<table class="table">
+  <thead>
+    <tr>
+      <th>Nama Mahasiswa</th>
+      <th>NIM</th>
+      <th>Judul</th>
+      <th>Nama File</th>
+      <th>Tanggal</th>
+      <th>Similarity</th>
+      <th>Status</th>
+      <th>Catatan Admin</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for submission, user, report in rows %}
+    <tr>
+      <td>{{ user.name }}</td>
+      <td>{{ user.nim or "—" }}</td>
+      <td>{{ submission.title }}</td>
+      <td class="muted">{{ submission.original_filename }}</td>
+      <td>{{ submission.created_at.strftime("%d-%m-%Y %H:%M") }}</td>
+      <td>
+        {% if report %}
+        <span class="sim-badge {{ 'sim-high' if report.overall_similarity >= 40 else ('sim-mid' if report.overall_similarity >= 15 else 'sim-low') }}">
+          {{ "%.1f"|format(report.overall_similarity) }}%
+        </span>
+        {% else %}—{% endif %}
+      </td>
+      <td><span class="status status-{{ submission.status }}">{{ submission.status_label }}</span></td>
+      <td>{{ submission.admin_note or "—" }}</td>
+      <td><a class="btn btn-small" href="{{ url_for('admin.submission_detail', submission_id=submission.id) }}">Lihat</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<div class="card"><p>Tidak ada submission yang cocok dengan filter.</p></div>
+{% endif %}
+{% endblock %}

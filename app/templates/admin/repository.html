@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Repository Institusi — SimCheck Prodi{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Repository Institusi</h1>
+  <form method="post" action="{{ url_for('admin.repository_rebuild') }}" class="inline-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn btn-secondary" type="submit">Bangun Ulang Indeks</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Unggah Dokumen Pembanding</h2>
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="form-row">
+      <div class="form-group">
+        {{ form.title.label }}
+        {{ form.title(class="input") }}
+        {% for err in form.title.errors %}<p class="field-error">{{ err }}</p>{% endfor %}
+      </div>
+      <div class="form-group">
+        {{ form.author.label }}
+        {{ form.author(class="input") }}
+        {% for err in form.author.errors %}<p class="field-error">{{ err }}</p>{% endfor %}
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        {{ form.document_type.label }}
+        {{ form.document_type(class="input") }}
+      </div>
+      <div class="form-group">
+        {{ form.year.label }}
+        {{ form.year(class="input", inputmode="numeric") }}
+        {% for err in form.year.errors %}<p class="field-error">{{ err }}</p>{% endfor %}
+      </div>
+    </div>
+    <div class="form-group">
+      {{ form.document.label }}
+      {{ form.document(class="input", accept=".pdf,.docx,.txt") }}
+      {% for err in form.document.errors %}<p class="field-error">{{ err }}</p>{% endfor %}
+    </div>
+    {{ form.submit(class="btn btn-primary") }}
+  </form>
+</div>
+
+<div class="card">
+  <h2>Dokumen Repository ({{ documents|length }})</h2>
+  {% if documents %}
+  <div class="table-wrap">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Judul</th>
+        <th>Penulis</th>
+        <th>Jenis</th>
+        <th>Tahun</th>
+        <th>Jumlah Kata</th>
+        <th>Status Indeks</th>
+        <th>Asal</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for d in documents %}
+      <tr>
+        <td>{{ d.title }}</td>
+        <td>{{ d.author }}</td>
+        <td>{{ d.type_label }}</td>
+        <td>{{ d.year or "—" }}</td>
+        <td>{{ d.word_count }}</td>
+        <td><span class="status status-index-{{ d.index_status }}">{{ d.index_label }}</span></td>
+        <td>
+          {% if d.source_submission_id %}
+            Submission #{{ d.source_submission_id }}
+            {% if d.approver %}<span class="muted">(disetujui {{ d.approver.name }})</span>{% endif %}
+          {% else %}Unggahan admin{% endif %}
+        </td>
+        <td>
+          <form method="post" action="{{ url_for('admin.repository_delete', doc_id=d.id) }}"
+                class="inline-form"
+                onsubmit="return confirm('Hapus dokumen \'{{ d.title }}\' dari repository?');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-small btn-danger" type="submit">Hapus</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p>Repository masih kosong. Unggah dokumen pembanding terlebih dahulu.</p>
+  {% endif %}
+</div>
+{% endblock %}

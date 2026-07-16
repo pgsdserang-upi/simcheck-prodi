@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Profil — SimCheck Prodi{% endblock %}
+{% block content %}
+<div class="card card-narrow">
+  <h1>Profil</h1>
+  <table class="table table-plain">
+    <tr><th>Nama</th><td>{{ current_user.name }}</td></tr>
+    {% if current_user.nim %}<tr><th>NIM</th><td>{{ current_user.nim }}</td></tr>{% endif %}
+    <tr><th>Email</th><td>{{ current_user.email }}</td></tr>
+    <tr><th>Peran</th><td>{{ "Admin Prodi" if current_user.is_admin else "Mahasiswa" }}</td></tr>
+  </table>
+  <a class="btn btn-secondary" href="{{ url_for('auth.change_password') }}">Ubah Password</a>
+</div>
+{% endblock %}

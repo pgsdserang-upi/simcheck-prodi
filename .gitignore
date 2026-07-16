@@ -1,0 +1,28 @@
+# Lingkungan & secret
+.env
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Database & data lokal
+instance/*
+!instance/.gitkeep
+
+# Dokumen yang diunggah pengguna
+uploads/submissions/*
+uploads/repository/*
+uploads/reports/*
+!uploads/submissions/.gitkeep
+!uploads/repository/.gitkeep
+!uploads/reports/.gitkeep
+
+# Editor / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}413 — SimCheck Prodi{% endblock %}
+{% block content %}
+<div class="card card-narrow error-page">
+  <h1>413 — File Terlalu Besar</h1>
+  <p>Ukuran file melebihi batas 20 MB.</p>
+  <a class="btn btn-primary" href="{{ url_for('index') }}">Kembali ke Beranda</a>
+</div>
+{% endblock %}

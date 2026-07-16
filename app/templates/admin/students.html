@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Daftar Mahasiswa — SimCheck Prodi{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Daftar Mahasiswa</h1>
+</div>
+{% if users %}
+<div class="table-wrap">
+<table class="table">
+  <thead>
+    <tr><th>Nama</th><th>NIM</th><th>Email</th><th>Terdaftar</th><th>Jumlah Dokumen</th></tr>
+  </thead>
+  <tbody>
+    {% for u in users %}
+    <tr>
+      <td>{{ u.name }}</td>
+      <td>{{ u.nim or "—" }}</td>
+      <td>{{ u.email }}</td>
+      <td>{{ u.created_at.strftime("%d-%m-%Y") }}</td>
+      <td>{{ u.submissions.count() }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<div class="card"><p>Belum ada mahasiswa yang terdaftar.</p></div>
+{% endif %}
+{% endblock %}

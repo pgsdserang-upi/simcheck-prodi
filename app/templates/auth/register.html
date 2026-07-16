@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Daftar — SimCheck Prodi{% endblock %}
+{% block content %}
+<div class="card card-narrow">
+  <h1>Pendaftaran Mahasiswa</h1>
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="form-group">
+      {{ form.name.label }}
+      {{ form.name(class="input", autofocus=true) }}
+      {% for err in form.name.errors %}<p class="field-error">{{ err }}</p>{% endfor %}
+    </div>
+    <div class="form-group">
+      {{ form.nim.label }}
+      {{ form.nim(class="input", inputmode="numeric") }}
+      {% for err in form.nim.errors %}<p class="field-error">{{ err }}</p>{% endfor %}
+    </div>
+    <div class="form-group">
+      {{ form.email.label }}
+      {{ form.email(class="input") }}
+      {% for err in form.email.errors %}<p class="field-error">{{ err }}</p>{% endfor %}
+    </div>
+    <div class="form-group">
+      {{ form.password.label }}
+      {{ form.password(class="input") }}
+      {% for err in form.password.errors %}<p class="field-error">{{ err }}</p>{% endfor %}
+    </div>
+    <div class="form-group">
+      {{ form.password2.label }}
+      {{ form.password2(class="input") }}
+      {% for err in form.password2.errors %}<p class="field-error">{{ err }}</p>{% endfor %}
+    </div>
+    {{ form.submit(class="btn btn-primary btn-block") }}
+  </form>
+  <p class="muted">Sudah punya akun? <a href="{{ url_for('auth.login') }}">Login</a></p>
+</div>
+{% endblock %}
