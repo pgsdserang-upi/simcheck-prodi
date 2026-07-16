@@ -1,25 +1,40 @@
 # Lingkungan & secret
 .env
+.env.*
+!.env.example
 .venv/
 venv/
+env/
+ENV/
 
 # Python
 __pycache__/
 *.py[cod]
 *.egg-info/
 .pytest_cache/
+.pytest-tmp/
+.mypy_cache/
+.ruff_cache/
+.cache/
+*.cache
+.coverage
+htmlcov/
 
 # Database & data lokal
-instance/*
-!instance/.gitkeep
+instance/
+*.db
+*.db-journal
+*.sqlite
+*.sqlite-journal
+*.sqlite3
+*.sqlite3-journal
 
-# Dokumen yang diunggah pengguna
-uploads/submissions/*
-uploads/repository/*
-uploads/reports/*
-!uploads/submissions/.gitkeep
-!uploads/repository/.gitkeep
-!uploads/reports/.gitkeep
+# Semua dokumen dan laporan yang diunggah/dihasilkan pengguna
+uploads/
+
+# Log aplikasi
+*.log
+logs/
 
 # Editor / OS
 .vscode/

@@ -68,6 +68,12 @@ if errorlevel 1 (
 
 REM Buat admin pertama bila belum ada (aman diulang)
 flask create-admin
+if errorlevel 1 (
+    echo [GAGAL] Admin belum siap. Sunting konfigurasi admin di file .env,
+    echo         lalu jalankan kembali jalankan.bat.
+    pause
+    exit /b 1
+)
 
 REM 7-8. Tampilkan alamat dan jalankan aplikasi
 echo.

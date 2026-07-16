@@ -44,8 +44,12 @@ menampilkan skor similarity beserta bagian teks yang cocok.
    - menginstal dependensi;
    - menyalin `.env.example` menjadi `.env` (tanpa menimpa yang sudah ada);
    - menyiapkan database;
-   - membuat admin pertama dari `.env`;
+   - membuat admin pertama dari `.env` setelah password placeholder diganti;
    - menjalankan aplikasi di **http://127.0.0.1:5000**.
+
+   Pada instalasi pertama, sunting `.env` saat skrip meminta password admin
+   yang sebenarnya, lalu jalankan kembali `jalankan.bat`. Password placeholder
+   dari `.env.example` sengaja ditolak dan tidak dapat menjadi kredensial admin.
 
 ### Membuat Admin
 

@@ -8,6 +8,8 @@ from app.extensions import db
 from app.models import User
 from app.models.user import ROLE_ADMIN
 
+EXAMPLE_ADMIN_PASSWORD = "GantiPasswordIni123"
+
 
 def register_cli(app: Flask) -> None:
     @app.cli.command("init-db")
@@ -23,19 +25,36 @@ def register_cli(app: Flask) -> None:
         email = os.environ.get("ADMIN_EMAIL", "").strip().lower()
         password = os.environ.get("ADMIN_PASSWORD", "")
 
-        if not name or not email or not password:
+        if not email:
             click.echo(
-                "Gagal: isi ADMIN_NAME, ADMIN_EMAIL, dan ADMIN_PASSWORD di file .env."
+                "Gagal: isi ADMIN_EMAIL di file .env."
+            )
+            raise SystemExit(1)
+
+        existing = User.query.filter_by(email=email).first()
+        if existing is not None:
+            if existing.role != ROLE_ADMIN:
+                click.echo(
+                    f"Gagal: email {email} sudah digunakan akun non-admin."
+                )
+                raise SystemExit(1)
+            click.echo(f"Admin dengan email {email} sudah ada. Tidak ada perubahan.")
+            return
+
+        if not name or not password:
+            click.echo(
+                "Gagal: isi ADMIN_NAME dan ADMIN_PASSWORD di file .env."
             )
             raise SystemExit(1)
         if len(password) < 8:
             click.echo("Gagal: ADMIN_PASSWORD minimal 8 karakter.")
             raise SystemExit(1)
-
-        existing = User.query.filter_by(email=email).first()
-        if existing is not None:
-            click.echo(f"Admin dengan email {email} sudah ada. Tidak ada perubahan.")
-            return
+        if password == EXAMPLE_ADMIN_PASSWORD:
+            click.echo(
+                "Gagal: ganti ADMIN_PASSWORD placeholder di file .env "
+                "sebelum membuat admin."
+            )
+            raise SystemExit(1)
 
         admin = User(name=name, email=email, nim=None, role=ROLE_ADMIN)
         admin.set_password(password)
